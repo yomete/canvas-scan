@@ -1,6 +1,6 @@
 # Investigation details
 
-Details for the [v0.5 investigation ritual](https://github.com/yomete/canvas-scan#v05-investigation-ritual).
+Details for the [investigation workflow](https://github.com/yomete/canvas-scan/blob/main/docs/workflow.md).
 
 To open a session JSON that you downloaded, or one that a teammate sent,
 select **Load session JSON** in the flyout and choose the file. The overlay

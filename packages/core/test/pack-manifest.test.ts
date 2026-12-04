@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error plain JS module without declarations
-import { ESM_RUNTIME_EXPORTS, MANIFEST_REQUIRED, PACKED_README_HEADER, RITUAL_METHODS, RITUAL_STEP_IDS, TYPE_EXPORTS, assertInvestigationRitual, assertLabBoundary, assertManifestEntries, assertPackedVersion, assertPublicContract } from '../../../scripts/pack-manifest.mjs';
+import { ESM_RUNTIME_EXPORTS, MANIFEST_REQUIRED, PACKED_README_HEADER, RITUAL_METHODS, RITUAL_STEP_IDS, TYPE_EXPORTS, WORKFLOW_DOC_LINK, assertInvestigationRitual, assertLabBoundary, assertManifestEntries, assertPackedVersion, assertPublicContract } from '../../../scripts/pack-manifest.mjs';
 
 const FULL = [...MANIFEST_REQUIRED, 'package/dist/chunk-ABC123.js'];
 
@@ -129,29 +129,33 @@ describe('investigation section', () => {
   const sources = () => ({
     sourceReadme: readFileSync(join(root, 'README.md'), 'utf8'),
     packedReadme: readFileSync(join(packageDir, 'README.md'), 'utf8'),
+    workflowDoc: readFileSync(join(root, 'docs/workflow.md'), 'utf8'),
     demo: readFileSync(join(root, 'apps/demo/src/App.tsx'), 'utf8'),
     demoEntry: readFileSync(join(root, 'apps/demo/src/main.tsx'), 'utf8'),
     runtimeExports: [...ESM_RUNTIME_EXPORTS],
   });
 
-  it('binds both READMEs, the demo, early load, and the public API', () => {
+  it('binds both READMEs, the workflow document, the demo, early load, and the public API', () => {
     expect(() => assertInvestigationRitual(sources())).not.toThrow();
   });
 
-  it('rejects independent and coordinated README drift', () => {
+  it('rejects README drift, a missing workflow link, and workflow document drift', () => {
     const actual = sources();
-    expect(() => assertInvestigationRitual({ ...actual, sourceReadme: actual.sourceReadme.replace('Copy comparison JSON', 'Copy result') })).toThrow(/outside the packed header/);
-    expect(() => assertInvestigationRitual({ ...actual, packedReadme: actual.packedReadme.replace('Copy explanation JSON', 'Copy result') })).toThrow(/outside the packed header/);
+    expect(() => assertInvestigationRitual({ ...actual, sourceReadme: actual.sourceReadme.replace('Record investigation', 'Record') })).toThrow(/outside the packed header/);
+    expect(() => assertInvestigationRitual({ ...actual, packedReadme: actual.packedReadme.replace('Record investigation', 'Record') })).toThrow(/outside the packed header/);
     expect(() => assertInvestigationRitual({
       ...actual,
-      sourceReadme: actual.sourceReadme.replaceAll('candidateFindingIndex', 'candidateIndex'),
-      packedReadme: actual.packedReadme.replaceAll('candidateFindingIndex', 'candidateIndex'),
-    })).toThrow(/step 7.*candidateFindingIndex/);
+      sourceReadme: actual.sourceReadme.replaceAll(WORKFLOW_DOC_LINK, ''),
+      packedReadme: actual.packedReadme.replaceAll(WORKFLOW_DOC_LINK, ''),
+    })).toThrow(/link to the workflow document/);
+    expect(() => assertInvestigationRitual({ ...actual, workflowDoc: actual.workflowDoc.replaceAll('candidateFindingIndex', 'candidateIndex') })).toThrow(/step 7.*candidateFindingIndex/);
+    expect(() => assertInvestigationRitual({ ...actual, workflowDoc: actual.workflowDoc.replace('Copy comparison JSON', 'Copy result') })).toThrow(/step 8.*Copy comparison JSON/);
+    expect(() => assertInvestigationRitual({ ...actual, workflowDoc: actual.workflowDoc.replace('## Investigate: record, explain, change, compare', '## Investigate') })).toThrow(/no investigation section/);
   });
 
   it('rejects packed README drift outside the ritual section', () => {
     const actual = sources();
-    expect(actual.packedReadme).toContain('## Quick start');
+    expect(actual.packedReadme).toContain('## Start with your coding agent');
     expect(actual.packedReadme).toContain('## What it finds');
     expect(() => assertInvestigationRitual({ ...actual, packedReadme: actual.packedReadme.replace('## What it finds', '## What it found') })).toThrow(/outside the packed header/);
     expect(() => assertInvestigationRitual({ ...actual, packedReadme: `${actual.packedReadme}\nA line only the tarball has.\n` })).toThrow(/outside the packed header/);

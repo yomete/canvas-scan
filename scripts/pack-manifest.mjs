@@ -65,10 +65,12 @@ export const TYPE_EXPORTS = ['AttributionKind', 'CanvasMethodEvidence', 'CanvasS
 // one header comment in front. Everything after the header must match the root
 // README after trimming outer whitespace; edit the root README and copy it, never the packed one.
 export const PACKED_README_HEADER = /^<!-- This README is packed with the canvas-scan package\. -->\n\n/;
+// The eight investigation steps live in docs/workflow.md. The README must link to that page.
+export const WORKFLOW_DOC_LINK = 'https://github.com/yomete/canvas-scan/blob/main/docs/workflow.md';
 export const RITUAL_METHODS = ['startRecording', 'stopRecording', 'getLastSession', 'mark', 'startExplanation', 'stopExplanation', 'getLastExplanation', 'compareSessions'];
 export const RITUAL_STEP_IDS = ['early-load', 'baseline', 'explanation-start', 'explanation-result', 'baseline-selection', 'candidate', 'pairing', 'comparison-copy'];
 const labMarkers = ['CANVAS_LAB_V04', 'canvas-performance-lab-v0.4', 'lab-v04-truth'];
-const readmeStepTokens = [
+const workflowStepTokens = [
   ['canvas-scan/auto', 'before React', 'before application Canvas2D work'],
   ['baseline', 'startRecording()', 'stopRecording()', 'getLastSession()'],
   ['Explain next interaction', 'startExplanation({ sessionId, findingIndex })', 'explicit finding'],
@@ -88,7 +90,7 @@ const demoStepTokens = [
   ['same finding type', 'Compare with baseline', 'explicit'],
   ['measured pair', 'Copy comparison JSON'],
 ];
-const readmeBoundaryTokens = ['selected canvas', 'raw argument', 'page text', 'pixels', 'raw application and argument URLs', 'application objects', 'source content', 'generated script paths', 'mapped source paths', 'honest `unknown`', 'does not prove that the application improved'];
+const workflowBoundaryTokens = ['selected canvas', 'raw argument', 'page text', 'pixels', 'raw application and argument URLs', 'application objects', 'source content', 'generated script paths', 'mapped source paths', 'honest `unknown`', 'does not prove that the application improved'];
 const demoBoundaryTokens = ['selected canvas', 'raw values', 'page text', 'pixels', 'raw application and argument URLs', 'application objects', 'source content', 'generated script paths', 'mapped source paths', 'honest unknown', 'does not prove improvement'];
 
 function ritualSection(source, label) {
@@ -127,17 +129,19 @@ function assertTokens(source, tokens, label) {
   if (missing.length) throw new Error(`${label} is missing ${missing.join(', ')}`);
 }
 
-export function assertInvestigationRitual({ sourceReadme, packedReadme, demo, demoEntry, runtimeExports }) {
+export function assertInvestigationRitual({ sourceReadme, packedReadme, workflowDoc, demo, demoEntry, runtimeExports }) {
   if (!PACKED_README_HEADER.test(packedReadme)) throw new Error('packed README does not start with the packed header');
   if (packedReadme.replace(PACKED_README_HEADER, '').trim() !== sourceReadme.trim()) throw new Error('packed README differs from source README outside the packed header');
 
-  const sourceSection = ritualSection(sourceReadme, 'source README');
-  const sourceSteps = numberedSteps(sourceSection, 'source README');
+  if (!sourceReadme.includes(WORKFLOW_DOC_LINK)) throw new Error('source README does not link to the workflow document');
+
+  const workflowSection = ritualSection(workflowDoc, 'workflow document');
+  const workflowSteps = numberedSteps(workflowSection, 'workflow document');
   for (let index = 0; index < RITUAL_STEP_IDS.length; index++) {
-    assertTokens(sourceSteps[index], readmeStepTokens[index], `source README step ${index + 1}`);
+    assertTokens(workflowSteps[index], workflowStepTokens[index], `workflow document step ${index + 1}`);
   }
-  assertTokens(sourceSection, readmeBoundaryTokens, 'source README boundaries');
-  assertTokens(sourceReadme, RITUAL_METHODS, 'source README public API');
+  assertTokens(workflowSection, workflowBoundaryTokens, 'workflow document boundaries');
+  assertTokens(workflowDoc, RITUAL_METHODS, 'workflow document public API');
 
   const demoSteps = markedSteps(demo, 'demo');
   for (let index = 0; index < RITUAL_STEP_IDS.length; index++) assertTokens(demoSteps[index], demoStepTokens[index], `demo step ${index + 1}`);

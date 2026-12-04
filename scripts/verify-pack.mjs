@@ -412,6 +412,7 @@ try {
     assertInvestigationRitual({
       sourceReadme: fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8'),
       packedReadme: readme,
+      workflowDoc: fs.readFileSync(path.join(repoRoot, 'docs/workflow.md'), 'utf8'),
       demo: fs.readFileSync(path.join(repoRoot, 'apps/demo/src/App.tsx'), 'utf8'),
       demoEntry: fs.readFileSync(path.join(repoRoot, 'apps/demo/src/main.tsx'), 'utf8'),
       runtimeExports: ESM_RUNTIME_EXPORTS,

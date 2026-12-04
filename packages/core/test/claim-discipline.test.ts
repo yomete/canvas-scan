@@ -83,15 +83,12 @@ describe('claim discipline', () => {
     }
   });
 
-  it('states what the heavy-work gate sums, how an episode ends, and why 8 ms in both READMEs', () => {
-    for (const file of [
-      join(packageDir, 'README.md'),
-      join(packageDir, '../../README.md'),
-    ]) {
-      const bullet = readFileSync(file, 'utf8').split('\n').find(line => line.startsWith('- **`heavy-canvas-work`**'))!;
-      expect(bullet).toContain('sums the self-time of one canvas across the whole episode');
-      expect(bullet).toContain('two consecutive frame boundaries have no Canvas2D activity');
-      expect(bullet).toContain('close to half of one 16.7 ms frame at 60 Hz');
-    }
+  // The READMEs give one line per finding type and link here for the definition.
+  it('states what the heavy-work gate sums, how an episode ends, and why 8 ms in the findings document', () => {
+    const findings = readFileSync(join(packageDir, '../../docs/findings.md'), 'utf8');
+    const bullet = findings.split('\n').find(line => line.startsWith('- **`heavy-canvas-work`**'))!;
+    expect(bullet).toContain('sums the self-time of one canvas across the whole episode');
+    expect(bullet).toContain('two consecutive frame boundaries have no Canvas2D activity');
+    expect(bullet).toContain('close to half of one 16.7 ms frame at 60 Hz');
   });
 });
